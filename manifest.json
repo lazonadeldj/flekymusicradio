@@ -1,0 +1,21 @@
+{
+  "name": "Fleky Music Radio",
+  "short_name": "Fleky Music Radio",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FFD700",
+  "theme_color": "#00BFFF",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://i.ibb.co/TqpF8b22/bba322dc-dd86-4b5b-bfae-e11c0332f604.jpg",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://i.ibb.co/TqpF8b22/bba322dc-dd86-4b5b-bfae-e11c0332f604.jpg",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

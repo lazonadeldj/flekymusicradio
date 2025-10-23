@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport"/>
+<title>Animación Responsive con Play - Radio Jireh</title>
+<style>
+    html, body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        background: #000;
+        overflow: hidden;
+    }
+    .contenedor {
+        position: relative;
+        width: 100%;
+        height: 100%;
+    }
+    .slider {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+    }
+    .slider img {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0;
+        transition: opacity 1s ease-in-out;
+    }
+    .slider img.activa {
+        opacity: 1;
+    }
+    @keyframes zoomUp {
+        0% { transform: scale(1) translateY(0); }
+        100% { transform: scale(1.1) translateY(-2vh); }
+    }
+    @keyframes zoomDown {
+        0% { transform: scale(1) translateY(0); }
+        100% { transform: scale(1.1) translateY(2vh); }
+    }
+    .overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+        pointer-events: none;
+    }
+    .logo {
+        position: absolute;
+        top: 5vh;
+        left: 50%;
+        transform: translateX(-55%);
+        z-index: 2;
+        width: 50vw;
+        height: auto;
+        pointer-events: none;
+    }
+    .play-btn {
+        position: absolute;
+        bottom: 28vh;
+        left: 50%;
+        transform: translateX(-55%);
+        z-index: 3;
+        width: 25vw;
+        height: 25vw;
+        background: rgba(0,191,255,0.8);
+        border: 3px solid white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+    }
+    .play-btn svg {
+        width: 60%;
+        height: 60%;
+        fill: white;
+    }
+    .mensaje {
+        position: absolute;
+        bottom: 10vh; /* ajuste: un poquito más arriba como pediste */
+        left: 50%;
+        transform: translateX(-55%);
+        background: transparent;
+        color: black;
+        font-family: Arial, sans-serif;
+        font-weight: 900; /* Fleky Music Radio mucho más gruesa */
+        font-size: 0.9em; /* mantiene el tamaño original */
+        text-align: center;
+        white-space: nowrap;
+        z-index: 4;
+    }
+    .mensaje-secundario {
+        font-size: 1.8em; /* Fleky Music Radio más grande */
+        font-weight: 900; /* Fleky Music Radio mucho más gruesa */
+        color: rgba(0,191,255,0.8); /* Celeste igual al botón */
+        margin-top: 0.2em;
+        line-height: 1;
+    }
+    .boton-rojo {
+    position: absolute;
+    bottom: 14vh;
+    right: 10%;
+    width: 10vw;
+    height: 10vw;
+    background-color: red;
+    border-radius: 50%;
+    border: 4px solid white;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mensaje {
+    overflow: hidden; /* para que el texto que se mueva no se salga */
+}
+.scroll-text {
+    display: inline-block;
+    padding-left: 100%; /* arranca desde fuera de la vista a la derecha */
+    animation: desplazamientoHorizontal 8s linear infinite;
+    white-space: nowrap;
+}
+@keyframes desplazamientoHorizontal {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-100%); }
+}
+
+
+.web-texto {
+    position: absolute;
+    bottom: 2vh;
+    left: 0;
+    font-size: 1em;
+    font-weight: bold;
+    color: white;
+        padding: 5px 10px;
+    z-index: 10;
+    white-space: nowrap;
+
+    font-family: 'Arial Black', Arial, sans-serif;
+    font-style: italic;}
+
+
+.redes-sociales {
+    position: absolute;
+    top: 40%;
+    left: 0;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    z-index: 20;
+    padding-left: 5px;
+}
+.redes-sociales a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 6vw;
+    height: 6vw;
+    background-color: white;
+    border-radius: 50%;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    border: 3px solid white;
+}
+.redes-sociales a img {
+    width: 6vw;
+    height: 6vw;
+}
+.redes-sociales a.facebook { background-color: #1877F2; }
+
+.redes-sociales a.telegram { background-color: #0088cc; }
+
+
+
+
+
+.redes-sociales a.instagram { background-color: #E1306C; }
+.redes-sociales a.instagram img {
+    width: 60%;
+    height: 60%;
+    object-fit: contain;
+}
+
+.redes-sociales a.tiktok img {
+    width: 70%;
+    height: 70%;
+    object-fit: contain;
+}
+
+
+.redes-sociales a.youtube img { width: 100%; height: 100%; object-fit: contain; }
+
+
+.redes-sociales {
+    position: absolute;
+    top: 70%;
+    left: 10px;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    z-index: 20;
+}
+.redes-sociales a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 6vw;
+    height: 6vw;
+    background-color: white;
+    border-radius: 50%;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    border: 3px solid white;
+    overflow: hidden;
+}
+.redes-sociales a img {
+    width: 60%;
+    height: 60%;
+    object-fit: contain;
+}
+.redes-sociales a.facebook { background-color: #1877F2; }
+
+.redes-sociales a.telegram { background-color: #0088cc; }
+
+
+
+
+.redes-sociales a.youtube img {
+    width: 60%;
+    height: 60%;
+}
+
+
+
+.redes-sociales a.instagram { background-color: #E1306C; }
+.redes-sociales a.instagram img {
+    width: 60%;
+    height: 60%;
+    object-fit: contain;
+}
+
+.redes-sociales a.tiktok img {
+    width: 60%;
+    height: 60%;
+}
+
+
+.redes-sociales a {
+    position: relative;
+    overflow: visible;
+}
+.redes-sociales a::after {
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border: 2px solid rgba(255, 255, 255, 0.7);
+    border-radius: 50%;
+    top: 0;
+    left: 0;
+    animation: onda 1.5s infinite ease-out;
+}
+@keyframes onda {
+    0% {
+        transform: scale(1);
+        opacity: 0.7;
+    }
+    100% {
+        transform: scale(1.8);
+        opacity: 0;
+    }
+}
+
+
+.boton-compartir {
+    position: absolute;
+    bottom: 1vh;
+    right: 5vw;
+    width: 6vw;
+    height: 6vw;
+    background-color: transparent;
+    border: none;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.boton-compartir img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: brightness(0) invert(1);
+}
+.boton-mensaje {
+    position: absolute;
+    top: 2vh;
+    right: 5vw;
+    width: 6vw;
+    height: 6vw;
+    background-color: transparent;
+    border: none;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.boton-mensaje img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: brightness(0) invert(1);
+}
+.boton-menu {
+    position: absolute;
+    top: 2vh;
+    left: 2vw;
+    width: 6vw;
+    height: 6vw;
+    background-color: transparent;
+    border: none;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.boton-menu img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: brightness(0) invert(1);
+}
+
+.menu-lateral {
+    position: fixed;
+    top: 0;
+    left: -260px;
+    width: 260px;
+    height: 100%;
+    background-color: white;
+    box-shadow: 2px 0 5px rgba(0,0,0,0.3);
+    z-index: 999;
+    transition: left 0.3s ease;
+    overflow-y: auto;
+    font-family: Arial, sans-serif;
+}
+.menu-lateral.abierto {
+    left: 0;
+}
+.menu-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    z-index: 998;
+    display: none;
+}
+.menu-overlay.visible {
+    display: block;
+}
+.menu-header {
+    text-align: center;
+    padding: 15px;
+    border-bottom: 1px solid #ccc;
+}
+.menu-logo {
+    width: 15vw;
+}
+.menu-lista {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.menu-lista li a {
+    display: flex;
+    align-items: center;
+    padding: 10px 15px;
+    color: black;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: bold;
+}
+.menu-lista li a img {
+    width: 20px;
+    height: 20px;
+    margin-right: 10px;
+}
+.menu-lateral h4 {
+    padding: 10px 15px;
+    margin: 0;
+    color: #888;
+    font-size: 13px;
+    text-transform: uppercase;
+    border-top: 1px solid #ccc;
+}
+
+
+.chat-modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.7);
+}
+.chat-contenido {
+    background-color: white;
+    margin: 5% auto;
+    padding: 10px;
+    border-radius: 8px;
+    width: 90%;
+    max-width: 500px;
+}
+.cerrar-chat {
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+}
+.cerrar-chat:hover {
+    color: red;
+}
+
+
+.web-side-panel {
+    position: fixed;
+    top: 0;
+    right: -100%;
+    width: 100%;
+    height: 100%;
+    background: white;
+    z-index: 3000;
+    transition: right 0.3s ease;
+}
+.web-side-panel.abierto {
+    right: 0;
+}
+.web-side-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    z-index: 2999;
+    display: none;
+}
+.web-side-overlay.visible {
+    display: block;
+}
+.web-side-panel iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+.web-side-close-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 30px;
+    height: 100%;
+    z-index: 3100;
+    background: transparent;
+}
+
+
+
+/* --- Ajustes de diseño fluido --- */
+html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+.logo {
+    width: 40vw;
+    max-width: none;
+    height: auto;
+}
+
+.play-btn {
+    width: 18vw;
+    height: 18vw;
+}
+
+.boton-rojo {
+    width: 12vw;
+    height: 12vw;
+}
+
+.redes-sociales a {
+    width: 6vw;
+    height: 6vw;
+}
+
+.mensaje {
+    font-size: 2.5vw;
+}
+
+.mensaje-secundario {
+    font-size: 4vw;
+}
+
+.slider img {
+    object-fit: cover;
+}
+
+/* Pantallas pequeñas */
+@media (max-width: 400px) {
+    .logo {
+        width: 50vw;
+    }
+    .play-btn {
+        width: 20vw;
+        height: 20vw;
+    }
+    .boton-rojo {
+        width: 14vw;
+        height: 14vw;
+    }
+}
+
+/* Pantallas grandes */
+@media (min-width: 768px) {
+    .logo {
+        width: 30vw;
+    }
+    .play-btn {
+        width: 15vw;
+        height: 15vw;
+    }
+}
+
+
+/* --- Versión fluida más grande --- */
+.logo {
+    width: 55vw; /* antes 40vw */
+}
+
+.play-btn {
+    width: 25vw; /* antes 18vw */
+    height: 25vw;
+}
+
+.boton-rojo {
+    width: 18vw; /* antes 12vw */
+    height: 18vw;
+}
+
+.redes-sociales a {
+    width: 8vw; /* antes 6vw */
+    height: 8vw;
+}
+
+.mensaje {
+    font-size: 3vw; /* antes 2.5vw */
+}
+
+.mensaje-secundario {
+    font-size: 5vw; /* antes 4vw */
+}
+
+.slider img {
+    object-fit: cover;
+}
+
+/* Pantallas pequeñas */
+@media (max-width: 400px) {
+    .logo {
+        width: 65vw;
+    }
+    .play-btn {
+        width: 30vw;
+        height: 30vw;
+    }
+    .boton-rojo {
+        width: 20vw;
+        height: 20vw;
+    }
+    .redes-sociales a {
+        width: 9vw;
+        height: 9vw;
+    }
+}
+
+/* Pantallas grandes */
+@media (min-width: 768px) {
+    .logo {
+        width: 40vw;
+    }
+    .play-btn {
+        width: 20vw;
+        height: 20vw;
+    }
+    .boton-rojo {
+        width: 15vw;
+        height: 15vw;
+    }
+    .redes-sociales a {
+        width: 7vw;
+        height: 7vw;
+    }
+}
+
+
+/* Botones de redes sociales más grandes */
+.redes-sociales a {
+    width: 10vw; /* antes 8vw */
+    height: 10vw;
+}
+
+@media (max-width: 400px) {
+    .redes-sociales a {
+        width: 12vw; /* antes 9vw */
+        height: 12vw;
+    }
+}
+
+@media (min-width: 768px) {
+    .redes-sociales a {
+        width: 9vw; /* antes 7vw */
+        height: 9vw;
+    }
+}
+
+@keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+}
+</style>
+<link href="https://i.ibb.co/nNgRRQQ4/LOGO.png" rel="icon"/><meta content="#00BFFF" name="theme-color"/><meta content="#FFD700" media="(prefers-color-scheme: light)" name="theme-color"/><meta content="#FFD700" media="(prefers-color-scheme: dark)" name="theme-color"/><link href="manifest.json" rel="manifest"/></head>
+<body>
+<div id="installContainer" style="position:absolute; top: 20vh; left: 50%; transform: translateX(-50%); z-index: 1000; display:none;">
+<button id="installButton" style="background-color: #00BFFF; color: white; border: none; padding: 10px 20px; font-size: 1.2em; border-radius: 8px; cursor: pointer; animation: blink 1.5s infinite;">
+        Instalar App
+    </button>
+</div>
+
+<div class="web-side-panel" id="webSidePanel">
+<div class="web-side-close-layer" id="webSideCloseLayer"></div>
+<iframe frameborder="0" src="Flekymusic.com"></iframe>
+</div>
+<div class="web-side-overlay" id="webSideOverlay"></div>
+<div class="chat-modal" id="chatModal">
+<div class="chat-contenido">
+<span class="cerrar-chat" id="cerrarChat">×</span>
+<iframe allow="autoplay" allowtransparency="yes" frameborder="0" height="450" marginheight="0" marginwidth="0" scrolling="auto" src="https://my.cbox.ws/maximastereo" width="100%"></iframe>
+</div>
+</div>
+<div class="menu-lateral" id="menuLateral">
+<div class="menu-header">
+<img alt="Logo" class="menu-logo" src="https://i.ibb.co/nNgRRQQ4/LOGO.png"/>
+</div>
+<ul class="menu-lista">
+<li><a href="#"><img src="https://cdn-icons-png.flaticon.com/512/561/561127.png"/> Hable con nosotros</a></li>
+<li><a href="#"><img src="https://cdn-icons-png.flaticon.com/512/25/25694.png"/> Acerca de</a></li>
+</ul>
+<h4>Redes Sociales</h4>
+<ul class="menu-lista">
+<li><a href="#"><img src="https://cdn-icons-png.flaticon.com/512/733/733547.png"/> Facebook</a></li>
+<li><a href="#"><img src="https://cdn-icons-png.flaticon.com/512/2111/2111463.png"/> Instagram</a></li>
+<li><a href="#"><img src="https://cdn-icons-png.flaticon.com/512/733/733579.png"/> Twitter</a></li>
+<li><a href="#"><img src="https://cdn-icons-png.flaticon.com/512/733/733585.png"/> WhatsApp</a></li>
+</ul>
+<h4>Más Información</h4>
+<ul class="menu-lista">
+<li><a href="#"><img src="https://cdn-icons-png.flaticon.com/512/1828/1828884.png"/> Nos califica</a></li>
+<li><a href="#"><img src="https://cdn-icons-png.flaticon.com/512/929/929610.png"/> Compartir</a></li>
+<li><a href="#"><img src="https://cdn-icons-png.flaticon.com/512/942/942799.png"/> Términos y Políticas</a></li>
+</ul>
+</div>
+<div class="menu-overlay" id="menuOverlay"></div>
+<div class="contenedor"><a class="boton-menu" href="#"><img alt="Menú" src="https://cdn-icons-png.flaticon.com/512/1828/1828859.png"/></a><a class="boton-mensaje" href="#"><img alt="Mensaje" src="https://cdn-icons-png.flaticon.com/512/1380/1380338.png"/></a>
+<div class="slider">
+<img class="activa" data-anim="zoomUp" src="https://i.ibb.co/nN8RWfqm/2.png"/>
+<img data-anim="zoomDown" src="https://i.ibb.co/3y1w9Mq3/3.png"/>
+<img data-anim="zoomUp" src="https://i.ibb.co/Vccr6hKp/logo.png"/>
+</div>
+<img alt="Fondo" class="overlay" src="https://i.postimg.cc/HnNXS47S/Picsart-25-08-10-15-47-51-908.png"/>
+<img alt="Logo" class="logo" src="https://i.ibb.co/nNgRRQQ4/LOGO.png"/>
+<div class="play-btn" id="playBtn">
+<svg viewbox="0 0 64 64">
+<polygon points="16,12 56,32 16,52"></polygon>
+</svg>
+</div>
+<audio id="audioPlayer" src="https://radios.blumhost.es/8108/;"></audio>
+<div class="mensaje">
+<span class="scroll-text">MUSICA ENTREVISTAS Y DIVERSION</span>
+<div class="mensaje-secundario">Fleky Music Radio</div>
+</div>
+<div class="boton-rojo">
+<svg fill="white" height="70%" viewbox="0 0 64 64" width="70%" xmlns="http://www.w3.org/2000/svg">
+<rect height="32" rx="3" ry="3" width="48" x="8" y="16"></rect>
+<rect height="4" width="24" x="20" y="50"></rect>
+<polygon points="24,12 32,4 40,12"></polygon>
+</svg>
+</div>
+<div class="web-texto" id="webTexto">WWW.Flekymusic.COM</div>
+<!-- Redes Sociales -->
+<div class="redes-sociales">
+<a class="facebook" href="https://www.facebook.com/" target="_blank">
+<img alt="Facebook" src="https://cdn-icons-png.flaticon.com/512/733/733547.png"/>
+</a>
+<a class="whatsapp" href="https://wa.me/34614049459" target="_blank">
+<img alt="WhatsApp" src="https://cdn-icons-png.flaticon.com/512/733/733585.png"/>
+</a>
+<a class="telegram" href="https://Flekymusic.com" target="_blank">
+<img alt="Telegram" src="https://i.ibb.co/xKPJz988/web-png.png"/>
+</a>
+<a class="instagram" href="https://instagram.com/tuusuario" target="_blank">
+<img alt="Instagram" src="https://cdn-icons-png.flaticon.com/512/2111/2111463.png"/>
+</a>
+<a class="tiktok" href="https://www.tiktok.com/" target="_blank">
+<img alt="TikTok" src="https://cdn-icons-png.flaticon.com/512/3046/3046121.png"/>
+</a>
+<a class="youtube" href="https://youtube.com" target="_blank">
+<img alt="YouTube" src="https://cdn-icons-png.flaticon.com/512/1384/1384060.png"/>
+</a>
+</div>
+<a class="boton-compartir" href="#" id="btnCompartir"><img alt="Compartir" src="https://cdn-icons-png.flaticon.com/512/929/929610.png"/></a></div>
+<script>
+    let indice = 0;
+    const imagenes = document.querySelectorAll('.slider img');
+    const audioPlayer = document.getElementById('audioPlayer');
+    const playBtn = document.getElementById('playBtn');
+
+    function aplicarAnimacion(img) {
+        const anim = img.getAttribute('data-anim');
+        img.style.animation = anim + ' 3s ease-in-out forwards';
+    }
+    aplicarAnimacion(imagenes[indice]);
+
+    setInterval(() => {
+        imagenes[indice].classList.remove('activa');
+        indice = (indice + 1) % imagenes.length;
+        imagenes[indice].classList.add('activa');
+        aplicarAnimacion(imagenes[indice]);
+    }, 3000);
+
+    let isPlaying = false;
+    playBtn.addEventListener('click', () => {
+        if (isPlaying) {
+            audioPlayer.pause();
+            isPlaying = false;
+            playBtn.innerHTML = '<svg viewBox="0 0 64 64"><polygon points="16,12 56,32 16,52" /></svg>';
+        } else {
+            audioPlayer.play();
+            isPlaying = true;
+            playBtn.innerHTML = '<svg viewBox="0 0 64 64"><rect x="16" y="12" width="10" height="40"/><rect x="38" y="12" width="10" height="40"/></svg>';
+        }
+    });
+</script>
+<script>
+    const mensajesWeb = ["Flekymusic.com", "ESCUCHA EN LA WEB"];
+    let indiceWeb = 0;
+    setInterval(() => {
+        indiceWeb = (indiceWeb + 1) % mensajesWeb.length;
+        document.getElementById("webTexto").textContent = mensajesWeb[indiceWeb];
+    }, 2000);
+</script>
+<script>
+document.getElementById('btnCompartir').addEventListener('click', function(e) {
+    e.preventDefault();
+    if (navigator.share) {
+        navigator.share({
+            title: 'Radio Jireh',
+            text: 'Escucha Radio Jireh en vivo',
+            url: window.location.href
+        }).catch(err => console.log('Error al compartir:', err));
+    } else {
+        alert('La función de compartir no está soportada en este navegador.');
+    }
+});
+</script>
+<script>
+const btnMenu = document.querySelector('.boton-menu');
+const menuLateral = document.getElementById('menuLateral');
+const menuOverlay = document.getElementById('menuOverlay');
+
+btnMenu.addEventListener('click', (e) => {
+    e.preventDefault();
+    menuLateral.classList.add('abierto');
+    menuOverlay.classList.add('visible');
+});
+menuOverlay.addEventListener('click', () => {
+    menuLateral.classList.remove('abierto');
+    menuOverlay.classList.remove('visible');
+});
+</script>
+<script>
+const btnMensaje = document.querySelector('.boton-mensaje');
+const chatModal = document.getElementById('chatModal');
+const cerrarChat = document.getElementById('cerrarChat');
+
+btnMensaje.addEventListener('click', (e) => {
+    e.preventDefault();
+    chatModal.style.display = 'block';
+});
+
+cerrarChat.addEventListener('click', () => {
+    chatModal.style.display = 'none';
+});
+
+window.addEventListener('click', (event) => {
+    if (event.target == chatModal) {
+        chatModal.style.display = 'none';
+    }
+});
+</script>
+<script>
+const webSidePanel = document.getElementById('webSidePanel');
+const webSideOverlay = document.getElementById('webSideOverlay');
+const webSideCloseLayer = document.getElementById('webSideCloseLayer');
+let touchStartX = 0;
+let touchEndX = 0;
+let isOpen = false;
+
+// Abrir deslizando desde el borde derecho
+window.addEventListener('touchstart', (e) => {
+    touchStartX = e.touches[0].clientX;
+});
+window.addEventListener('touchend', (e) => {
+    touchEndX = e.changedTouches[0].clientX;
+    let screenWidth = window.innerWidth;
+    if (!isOpen && touchStartX > screenWidth - 50 && touchEndX < touchStartX - 30) {
+        webSidePanel.classList.add('abierto');
+        webSideOverlay.classList.add('visible');
+        isOpen = true;
+    }
+});
+
+// Cerrar deslizando dentro de la capa invisible
+webSideCloseLayer.addEventListener('touchstart', (e) => {
+    touchStartX = e.touches[0].clientX;
+});
+webSideCloseLayer.addEventListener('touchend', (e) => {
+    touchEndX = e.changedTouches[0].clientX;
+    if (isOpen && touchEndX > touchStartX + 30) {
+        webSidePanel.classList.remove('abierto');
+        webSideOverlay.classList.remove('visible');
+        isOpen = false;
+    }
+});
+
+// Cerrar tocando overlay
+webSideOverlay.addEventListener('click', () => {
+    webSidePanel.classList.remove('abierto');
+    webSideOverlay.classList.remove('visible');
+    isOpen = false;
+});
+</script>
+
+<script>
+let deferredPrompt;
+const installContainer = document.getElementById('installContainer');
+const installButton = document.getElementById('installButton');
+
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    installContainer.style.display = 'block';
+});
+
+installButton.addEventListener('click', async () => {
+    if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+            installContainer.style.display = 'none';
+        }
+        deferredPrompt = null;
+    }
+});
+
+window.addEventListener('appinstalled', () => {
+    installContainer.style.display = 'none';
+});
+</script>
+</body>
+</html>
